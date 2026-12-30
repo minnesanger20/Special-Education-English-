@@ -174,48 +174,6 @@ mark,.mk{background:linear-gradient(#fde68a,#fbbf24);color:#1b2433;border-radius
  table{display:block;max-width:100%;overflow-x:auto}
 }
 @media(max-width:380px){nav button{font-size:1rem}.item .en{font-size:1.5rem}.qbox .qtext{font-size:1.42rem}}
-
-/* v8: extra-large phone typography, wrapping at narrow widths */
-@media(max-width:700px){
- html,body,main,#app{width:100%;max-width:100%;overflow-x:clip}
- body{font-size:clamp(25px,7.5vw,34px);line-height:1.6}
- header{padding:14px 10px}
- header h1{font-size:clamp(26px,8vw,36px);line-height:1.25}
- header small{font-size:clamp(19px,5.8vw,26px);line-height:1.45}
- main{padding:8px 7px 30px}
- #app *{min-width:0;overflow-wrap:anywhere;word-break:normal}
- .panel{padding:14px 10px}
- .panel h2{font-size:clamp(28px,8vw,38px);line-height:1.35}
- .panel h3{font-size:clamp(25px,7vw,34px)}
- nav{grid-template-columns:minmax(0,1fr);gap:8px}
- nav button{font-size:clamp(23px,6.5vw,30px);min-height:72px;line-height:1.35;padding:12px 9px}
- nav button:last-child:nth-child(odd){grid-column:auto}
- label{font-size:clamp(24px,6.5vw,30px)}
- button,input,select,textarea{font-size:clamp(23px,6.4vw,30px);min-height:66px;line-height:1.45;padding:12px 9px;max-width:100%}
- .row{flex-direction:column;align-items:stretch}
- .row>*{width:100%;flex:0 1 auto}
- .small,.muted,.item .note{font-size:clamp(21px,5.8vw,27px)}
- .stats{grid-template-columns:minmax(0,1fr)}
- .stat span{font-size:clamp(23px,6.5vw,30px)}.stat b{font-size:clamp(35px,10vw,46px)}
- .tile{min-height:90px}.tile b{font-size:clamp(27px,7vw,34px)}.tile span{font-size:clamp(22px,6vw,28px)}
- .item{padding:15px 10px}
- .item .en{font-size:clamp(32px,9vw,43px);line-height:1.4}
- .item .ja{font-size:clamp(29px,8vw,38px);line-height:1.5}
- .item .ex{font-size:clamp(28px,7.6vw,36px);line-height:1.55;padding:12px 8px}
- .item .tr{font-size:clamp(27px,7.3vw,34px);line-height:1.55}
- .chip{font-size:clamp(20px,5.6vw,26px)}
- .ico{font-size:24px;min-width:58px;min-height:58px}
- .flip{min-height:330px;padding:22px 10px}
- .flip .big,.flip .big.jp{font-size:clamp(34px,9.5vw,46px);line-height:1.4}
- .qbox{padding:16px 10px}
- .qbox .qtext{font-size:clamp(32px,8.7vw,42px);line-height:1.55}
- .qbox .qlabel{font-size:clamp(23px,6vw,29px)}
- .choices{grid-template-columns:minmax(0,1fr)}
- .choices button{font-size:clamp(28px,7.5vw,36px);min-height:82px;line-height:1.45;padding:14px 8px}
- .fb,.hist{font-size:clamp(25px,6.7vw,32px);line-height:1.6}
- .score{font-size:clamp(40px,11vw,54px)}
- pre,code{white-space:pre-wrap;overflow-wrap:anywhere}
-}
 </style>
 </head>
 <body>
