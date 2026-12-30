@@ -135,6 +135,45 @@ mark,.mk{background:linear-gradient(#fde68a,#fbbf24);color:#1b2433;border-radius
  .item .en{font-size:1.18rem}
  .stats{gap:6px}
 }
+
+/* v7: larger type, natural wrapping and no sideways page scroll */
+@media(max-width:700px){
+ html,body,main,#app{max-width:100%;width:100%;overflow-x:clip}
+ body{font-size:19px;line-height:1.7}
+ main{padding:10px 9px 25px}
+ #app *{min-width:0;max-width:100%;overflow-wrap:break-word;word-wrap:break-word}
+ #app p,#app div,#app span,#app b,#app strong,#app h2,#app h3,#app label{white-space:normal}
+ header h1{font-size:clamp(1.25rem,5.4vw,1.55rem);overflow-wrap:anywhere}
+ header small{font-size:1rem}
+ nav button{font-size:1.07rem;min-height:62px;line-height:1.35;white-space:normal}
+ .panel{padding:15px 12px}
+ .panel h2{font-size:1.36rem}.panel h3{font-size:1.19rem}
+ label{font-size:1.12rem}
+ button,input,select,textarea{font-size:18px;min-height:54px;line-height:1.45}
+ select{white-space:normal;text-overflow:ellipsis}
+ .row{flex-wrap:wrap}.row>button{white-space:normal}
+ .small,.muted,.item .note{font-size:1.03rem}
+ .stat span{font-size:1.02rem}.stat b{font-size:1.85rem}
+ .tile b{font-size:1.26rem}.tile span{font-size:1.03rem}
+ .item{padding:15px 12px}
+ .item .en{font-size:1.65rem;line-height:1.48;overflow-wrap:anywhere}
+ .item .ja{font-size:1.34rem;line-height:1.65}
+ .item .ex{font-size:1.28rem;line-height:1.75;padding:12px}
+ .item .tr{font-size:1.2rem;line-height:1.7}
+ .chip{font-size:.98rem;white-space:normal}
+ .ico{min-width:48px;min-height:48px;font-size:1.1rem}
+ .flip{min-height:280px;padding:22px 13px}
+ .flip .big{font-size:clamp(1.8rem,7vw,2.4rem);overflow-wrap:anywhere}
+ .flip .big.jp{font-size:clamp(1.6rem,6.4vw,2.15rem)}
+ .qbox .qtext{font-size:1.55rem;line-height:1.75;overflow-wrap:anywhere}
+ .qbox .qlabel{font-size:1.07rem}
+ .choices{grid-template-columns:minmax(0,1fr)}
+ .choices button{font-size:1.27rem;min-height:68px;line-height:1.55;overflow-wrap:anywhere}
+ .fb,.hist{font-size:1.12rem;overflow-wrap:anywhere}
+ pre,code{white-space:pre-wrap;overflow-wrap:anywhere}
+ table{display:block;max-width:100%;overflow-x:auto}
+}
+@media(max-width:380px){nav button{font-size:1rem}.item .en{font-size:1.5rem}.qbox .qtext{font-size:1.42rem}}
 </style>
 </head>
 <body>
