@@ -174,6 +174,15 @@ mark,.mk{background:linear-gradient(#fde68a,#fbbf24);color:#1b2433;border-radius
  table{display:block;max-width:100%;overflow-x:auto}
 }
 @media(max-width:380px){nav button{font-size:1rem}.item .en{font-size:1.5rem}.qbox .qtext{font-size:1.42rem}}
+
+.pagebar{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:7px;margin:16px 0;padding:10px 2px;max-width:100%;}
+.pagebar button{min-width:44px;min-height:46px;padding:7px 12px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;color:#17365e;font-size:18px;font-weight:700;cursor:pointer;}
+.pagebar button.selected{background:#2186ce;color:#fff;border-color:#2186ce;}
+.pagebar button:disabled{opacity:.35;cursor:default;}
+.pageDots{padding:0 2px;font-weight:700;}
+.pageJump{display:inline-flex;flex-direction:row;align-items:center;gap:6px;font-size:16px;max-width:100%;}
+.pageJump input{width:65px;min-height:46px;font-size:18px;padding:5px 6px;}
+@media(max-width:600px){.pagebar{gap:5px}.pagebar button{min-width:42px;font-size:18px;padding:6px 9px}.pageJump{width:100%;justify-content:center;margin-top:6px}}
 </style>
 </head>
 <body>
@@ -243,7 +252,7 @@ var BUILTIN=JSON.parse($('#vocab').textContent);
 var S={custom:[],books:[],active:'built-in',history:{},events:[],rate:0.9};
 var BOOK={name:'',words:[]},EN2JA={},JA2EN={};
 var page='home',mode='memory',db=null;
-var ui={list:{q:'',cat:'all',st:'all',fav:false,n:50},card:null,quiz:null,edit:null,msg:''};
+var ui={list:{q:'',cat:'all',st:'all',fav:false,n:50,page:1},card:null,quiz:null,edit:null,msg:''};
 var DEF={status:'未学習',t:0,c:0,x:0,fav:false,days:[],last:'',sentence:{status:'未学習',days:[],t:0,c:0}};
 var HUES=[212,168,28,282,350,192,96,44,322,242,14,132,262,70];
 var CATIDX={};
@@ -358,14 +367,35 @@ function pList(){
    '<label>🗂 分野<select id="fcat">'+catOptions(f.cat,'すべての分野')+'</select></label>'+
    '<label>🎯 学習状態<select id="fst">'+stOpts+'</select></label></div>'+
    '<label style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="ffav" style="width:auto;min-height:0"'+(f.fav?' checked':'')+'> ⭐ お気に入りだけ表示</label>'+
-   '<p id="fcount" class="muted"></p><div id="fres"></div><div id="fmore"></div>');
+   '<p id="fcount" class="muted"></p><div id="fpagesTop"></div><div id="fres"></div><div id="fmore"></div>');
   listResults();
 }
+function pageControls(total){
+  if(total<2)return '';
+  var p=ui.list.page,nums=[1,total,p-2,p-1,p,p+1,p+2].filter(function(x){return x>=1&&x<=total});
+  nums=nums.filter(function(x,i,a){return a.indexOf(x)===i}).sort(function(a,b){return a-b});
+  var h='<nav class="pagebar" aria-label="単語一覧のページ移動">';
+  h+='<button type="button" data-act="pageMove" data-page="'+(p-1)+'" '+(p===1?'disabled':'')+' aria-label="前のページ">‹</button>';
+  var prev=0;nums.forEach(function(n){if(n-prev>1)h+='<span class="pageDots">…</span>';h+='<button type="button" data-act="pageMove" data-page="'+n+'" '+(n===p?'class="selected" aria-current="page"':'')+'>'+n+'</button>';prev=n});
+  h+='<button type="button" data-act="pageMove" data-page="'+(p+1)+'" '+(p===total?'disabled':'')+' aria-label="次のページ">›</button>';
+  h+='<label class="pageJump">ページ<input type="number" min="1" max="'+total+'" value="'+p+'" inputmode="numeric" aria-label="移動先ページ番号"><button type="button" data-act="pageJump">移動</button></label>';
+  return h+'</nav>';
+}
 function listResults(){
-  var a=listFiltered(),f=ui.list;
-  $('#fcount').textContent=a.length+'件';
-  $('#fres').innerHTML=a.slice(0,f.n).map(item).join('')||'<p class="muted">該当する単語はありません。</p>';
-  $('#fmore').innerHTML=a.length>f.n?'<button type="button" data-act="more" class="primary">さらに50件表示（残り'+(a.length-f.n)+'件）</button>':'';
+  var a=listFiltered(),f=ui.list,total=Math.max(1,Math.ceil(a.length/50));
+  f.page=Math.max(1,Math.min(total,Number(f.page)||1));
+  var start=(f.page-1)*50;
+  $('#fcount').textContent=a.length+'件・'+f.page+' / '+total+'ページ';
+  $('#fres').innerHTML=a.slice(start,start+50).map(item).join('')||'<p class="muted">該当する単語はありません。</p>';
+  var nav=pageControls(total);
+  $('#fpagesTop').innerHTML=nav;
+  $('#fmore').innerHTML=nav;
+}
+function moveListPage(n){
+  var total=Math.max(1,Math.ceil(listFiltered().length/50));
+  n=Number(n);if(!Number.isInteger(n)||n<1||n>total)return;
+  ui.list.page=n;listResults();
+  var el=$('#fpagesTop');if(el)el.scrollIntoView({block:'start',behavior:'auto'});
 }
 
 /* ---------- selectors shared by cards / quiz ---------- */
@@ -604,7 +634,8 @@ document.addEventListener('click',function(ev){
     case 'spk':{var w=BOOK.words[+i];if(w)speak(b.getAttribute('data-t')==='e'?w.example:w.en);break}
     case 'spk2':speak(b.getAttribute('data-t'));break;
     case 'fav':{var w2=BOOK.words[+i];if(!w2)break;var h=JSON.parse(JSON.stringify(H(w2)));h.fav=!h.fav;S.history[w2.k]=h;save();if(page==='list')listResults();else render();break}
-    case 'more':ui.list.n+=50;listResults();break;
+    case 'pageMove':moveListPage(Number(b.dataset.page));break;
+    case 'pageJump':{var nav=b.closest('.pagebar');if(nav)moveListPage(Number(nav.querySelector('input').value));break;}
     case 'go':go(b.getAttribute('data-p'));break;
     case 'cardStart':cardStart();break;
     case 'cardFlip':ui.card.flip=!ui.card.flip;showCard();break;
@@ -640,13 +671,13 @@ document.addEventListener('click',function(ev){
   }
 });
 app.addEventListener('input',function(ev){var t=ev.target;
-  if(t.id==='fq'){ui.list.q=t.value;ui.list.n=50;listResults()}
+  if(t.id==='fq'){ui.list.q=t.value;ui.list.page=1;listResults()}
   if(t.id==='rate'){var v=parseFloat(t.value);if(v>=0.5&&v<=1.5){S.rate=v;save()}}
 });
 app.addEventListener('change',function(ev){var t=ev.target;
-  if(t.id==='fcat'){ui.list.cat=t.value;ui.list.n=50;listResults()}
-  else if(t.id==='fst'){ui.list.st=t.value;ui.list.n=50;listResults()}
-  else if(t.id==='ffav'){ui.list.fav=t.checked;ui.list.n=50;listResults()}
+  if(t.id==='fcat'){ui.list.cat=t.value;ui.list.page=1;listResults()}
+  else if(t.id==='fst'){ui.list.st=t.value;ui.list.page=1;listResults()}
+  else if(t.id==='ffav'){ui.list.fav=t.checked;ui.list.page=1;listResults()}
   else if(t.id==='bsel'){S.active=t.value;save();rebuild();pRecords()}
   else if(t.id==='acat'){$('#anewwrap').style.display=t.value==='__new'?'':'none'}
 });
