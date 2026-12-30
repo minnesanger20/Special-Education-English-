@@ -175,14 +175,14 @@ mark,.mk{background:linear-gradient(#fde68a,#fbbf24);color:#1b2433;border-radius
 }
 @media(max-width:380px){nav button{font-size:1rem}.item .en{font-size:1.5rem}.qbox .qtext{font-size:1.42rem}}
 
-.pagebar{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:7px;margin:16px 0;padding:10px 2px;max-width:100%;}
-.pagebar button{min-width:44px;min-height:46px;padding:7px 12px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;color:#17365e;font-size:18px;font-weight:700;cursor:pointer;}
+.pagebar{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;margin:16px 0;padding:10px 2px;max-width:100%;box-sizing:border-box;overflow-wrap:anywhere;}
+.pagebar button{min-width:22px;min-height:46px;padding:7px 2px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;color:#17365e;font-size:18px;font-weight:700;cursor:pointer;}
 .pagebar button.selected{background:#2186ce;color:#fff;border-color:#2186ce;}
 .pagebar button:disabled{opacity:.35;cursor:default;}
 .pageDots{padding:0 2px;font-weight:700;}
-.pageJump{display:inline-flex;flex-direction:row;align-items:center;gap:6px;font-size:16px;max-width:100%;}
-.pageJump input{width:65px;min-height:46px;font-size:18px;padding:5px 6px;}
-@media(max-width:600px){.pagebar{gap:5px}.pagebar button{min-width:42px;font-size:18px;padding:6px 9px}.pageJump{width:100%;justify-content:center;margin-top:6px}}
+
+
+@media(max-width:600px){.pagebar{gap:5px}.pagebar button{min-width:20px;font-size:18px;padding:6px 2px}}
 </style>
 </head>
 <body>
@@ -378,7 +378,6 @@ function pageControls(total){
   h+='<button type="button" data-act="pageMove" data-page="'+(p-1)+'" '+(p===1?'disabled':'')+' aria-label="前のページ">‹</button>';
   var prev=0;nums.forEach(function(n){if(n-prev>1)h+='<span class="pageDots">…</span>';h+='<button type="button" data-act="pageMove" data-page="'+n+'" '+(n===p?'class="selected" aria-current="page"':'')+'>'+n+'</button>';prev=n});
   h+='<button type="button" data-act="pageMove" data-page="'+(p+1)+'" '+(p===total?'disabled':'')+' aria-label="次のページ">›</button>';
-  h+='<label class="pageJump">ページ<input type="number" min="1" max="'+total+'" value="'+p+'" inputmode="numeric" aria-label="移動先ページ番号"><button type="button" data-act="pageJump">移動</button></label>';
   return h+'</nav>';
 }
 function listResults(){
@@ -635,7 +634,6 @@ document.addEventListener('click',function(ev){
     case 'spk2':speak(b.getAttribute('data-t'));break;
     case 'fav':{var w2=BOOK.words[+i];if(!w2)break;var h=JSON.parse(JSON.stringify(H(w2)));h.fav=!h.fav;S.history[w2.k]=h;save();if(page==='list')listResults();else render();break}
     case 'pageMove':moveListPage(Number(b.dataset.page));break;
-    case 'pageJump':{var nav=b.closest('.pagebar');if(nav)moveListPage(Number(nav.querySelector('input').value));break;}
     case 'go':go(b.getAttribute('data-p'));break;
     case 'cardStart':cardStart();break;
     case 'cardFlip':ui.card.flip=!ui.card.flip;showCard();break;
