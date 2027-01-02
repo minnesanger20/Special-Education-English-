@@ -185,6 +185,8 @@ mark,.mk{background:linear-gradient(#fde68a,#fbbf24);color:#1b2433;border-radius
 .pageJump input{width:65px;min-height:46px;font-size:18px;padding:5px 6px;}
 @media(max-width:600px){.pagebar{gap:5px}.pagebar button{min-width:42px;font-size:18px;padding:6px 9px}.pageJump{width:100%;justify-content:center;margin-top:6px}
 .pagebar > button[data-act="pageMove"]{min-width:38px;width:auto;padding:6px 8px;font-size:18px}}
+
+.aud-screen{min-height:65vh;padding:24px 12px;text-align:center;background:#f0f7ff;border-radius:20px}.aud-screen #audDisplay{padding:20px 8px;min-height:35vh;overflow-wrap:anywhere}.aud-controls{display:flex;justify-content:center;align-items:center;gap:14px;flex-wrap:wrap;margin-top:24px}.aud-controls button{width:64px;height:64px;border-radius:50%;font-size:28px;background:#0d3743;color:white;border:0;cursor:pointer}.aud-controls #audToggle{background:white;color:#0d3743;font-weight:900;width:76px;height:76px}.aud-screen #audDisplay>div:nth-child(2){font-size:clamp(38px,9vw,68px)!important}.aud-screen #audDisplay>div:nth-child(3){font-size:clamp(29px,7vw,48px)!important}
 </style>
 </head>
 <body>
@@ -305,7 +307,7 @@ function rec(w,r,sentence){
 }
 function due(w){var h=H(w);if(!h.last)return false;var days=(Date.now()-new Date(h.last+'T00:00:00').getTime())/86400000;return days>=(h.status==='習得済み'?14:3)}
 function weak(w){var h=H(w);if(!h.t)return false;return h.status==='未習得'||h.status==='あいまい'||(h.status==='習得中'&&h.x>0&&h.x/h.t>=0.3)}
-function matchScope(w,s){var h=H(w);return s==='all'||(s==='new'&&h.status==='未学習')||(s==='vague'&&h.status==='あいまい')||(s==='done'&&h.status==='習得済み')||(s==='fav'&&h.fav)}
+function matchScope(w,s){var h=H(w),st=h.status;return s==='all'||(s==='new'&&st==='未学習')||(s==='ng'&&st==='未習得')||(s==='vague'&&st==='あいまい')||(s==='learn'&&st==='習得中')||(s==='done'&&st==='習得済み')||(s==='weak'&&weak(w))||(s==='due'&&due(w))||(s==='fav'&&h.fav)}
 function pool(scope,cat){return BOOK.words.filter(function(w){return (cat==='all'||w.category===cat)&&matchScope(w,scope)})}
 var STC={'未学習':'st-0','未習得':'st-1','あいまい':'st-2','習得中':'st-3','習得済み':'st-4'};
 function stChip(w){var s=H(w).status;return '<span class="chip '+STC[s]+'">'+s+'</span>'}
@@ -314,11 +316,11 @@ function stChip(w){var s=H(w).status;return '<span class="chip '+STC[s]+'">'+s+'
 function speak(t,lang){if(!t)return;if(!('speechSynthesis' in window)){alert('この環境では音声読み上げを利用できません。');return}try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.lang=lang||'en-US';u.rate=S.rate;speechSynthesis.speak(u)}catch(e){alert('音声を再生できませんでした。')}}
 
 /* ---------- chrome ---------- */
-var NAV=[['home','🏠 ホーム','#2563eb'],['list','📖 単語・例文一覧','#0d9488'],['cards','🃏 カード学習','#ea580c'],['quiz','✏️ 問題演習','#7c3aed'],['weak','🔥 苦手単語','#dc2626'],['add','➕ 単語を追加','#16a34a'],['records','📊 記録・設定','#0891b2']];
+var NAV=[['home','🏠 ホーム','#2563eb'],['list','📖 単語・例文一覧','#0d9488'],['audio','🎧 音声を聞く','#0284c7'],['cards','🃏 カード学習','#ea580c'],['quiz','✏️ 問題演習','#7c3aed'],['weak','🔥 苦手単語','#dc2626'],['add','➕ 単語を追加','#16a34a'],['records','📊 記録・設定','#0891b2']];
 var ACC={};NAV.forEach(function(n){ACC[n[0]]=n[2]});
 function nav(){$('#nav').innerHTML=NAV.map(function(n){return '<button type="button" data-act="go" data-p="'+n[0]+'" style="--c:'+n[2]+'" class="'+(page===n[0]?'on':'')+'">'+n[1]+'</button>'}).join('')}
-function go(p){page=p;ui.card=null;ui.quiz=null;if(p!=='add')ui.edit=null;nav();render();window.scrollTo(0,0)}
-function render(){var fn={home:pHome,list:pList,cards:pCards,quiz:pQuiz,weak:pWeak,add:pAdd,records:pRecords}[page];$('#app').style.setProperty('--pc',ACC[page]);fn()}
+function go(p){if(page==='audio'&&p!=='audio')audioStop();page=p;ui.card=null;ui.quiz=null;if(p!=='add')ui.edit=null;nav();render();window.scrollTo(0,0)}
+function render(){var fn={home:pHome,list:pList,cards:pCards,audio:pAudio,quiz:pQuiz,weak:pWeak,add:pAdd,records:pRecords}[page];$('#app').style.setProperty('--pc',ACC[page]);fn()}
 function panel(t,b){return '<section class="panel"><h2>'+t+'</h2>'+b+'</section>'}
 function bookLabel(){return S.active==='built-in'?'内蔵の単語帳'+(S.custom.length?'＋自分の単語 '+S.custom.length+'語':''):S.active}
 function modeNotice(){return mode==='memory'?'<div class="notice">⚠️ この環境では学習記録を自動保存できません。「記録・設定」から履歴をバックアップしてください。</div>':(mode==='local'?'<div class="notice">簡易保存で動作中です。「記録・設定」から履歴のバックアップをおすすめします。</div>':'')}
@@ -328,7 +330,7 @@ function stat(label,val,b,f){return '<div class="stat" style="--b:'+b+';--f:'+f+
 function counts(){var c={all:BOOK.words.length,new:0,ng:0,vague:0,learn:0,done:0,due:0};BOOK.words.forEach(function(w){var s=H(w).status;if(s==='未学習')c.new++;else if(s==='未習得')c.ng++;else if(s==='あいまい')c.vague++;else if(s==='習得中')c.learn++;else c.done++;if(due(w))c.due++});return c}
 function pHome(){
   var c=counts();
-  var tiles=[['list','📖','単語・例文一覧','分野・学習状態で絞り込み'],['cards','🃏','カード学習','めくって覚える'],['quiz','✏️','問題演習','4択・つづり・例文'],['weak','🔥','苦手単語','間違えた語をまとめて復習'],['add','➕','単語を追加','自分で単語を登録'],['records','📊','記録・設定','学習のようす・バックアップ']];
+  var tiles=[['list','📖','単語・例文一覧','分野・学習状態で絞り込み'],['audio','🎧','音声を聞く','英語と日本語を連続再生'],['cards','🃏','カード学習','めくって覚える'],['quiz','✏️','問題演習','4択・つづり・例文'],['weak','🔥','苦手単語','間違えた語をまとめて復習'],['add','➕','単語を追加','自分で単語を登録'],['records','📊','記録・設定','学習のようす・バックアップ']];
   var recent=S.events.slice(-8).reverse().map(function(e){var nm=e.k.split('|')[0];return '<div class="hist"><span>'+esc(e.d)+'　'+esc(nm)+'</span><span>'+(e.r==='o'?'✅ 正解':(e.r==='v'?'🔶 あいまい':'❌ 要復習'))+'</span></div>'}).join('')||'<p class="muted">まだ学習していません。</p>';
   $('#app').innerHTML=modeNotice()+panel('学習ダッシュボード','<p class="muted small">使用中：'+esc(bookLabel())+'</p><div class="stats">'+
     stat('登録単語',c.all,'#dbeafe','#1d4ed8')+stat('習得済み',c.done,'#dcfce7','#15803d')+stat('習得中',c.learn,'#cffafe','#0e7490')+stat('未習得',c.ng,'#fee2e2','#b91c1c')+stat('あいまい',c.vague,'#fef3c7','#b45309')+stat('未学習',c.new,'#ede9fe','#6d28d9')+stat('復習待ち',c.due,'#fce7f3','#be185d')+'</div>'+
@@ -401,7 +403,11 @@ function moveListPage(n){
 }
 
 /* ---------- selectors shared by cards / quiz ---------- */
-function scopeSel(){return '<label>🎯 出題範囲<select id="scope"><option value="all">すべて</option><option value="new">未学習</option><option value="vague">あいまい</option><option value="done">習得済み</option><option value="fav">お気に入り</option></select></label>'+
+function scopeSel(){return '<label>🎯 出題範囲<select id="scope">'+
+  '<optgroup label="基本"><option value="all">すべての単語</option></optgroup>'+
+  '<optgroup label="学習の進み具合"><option value="new">未学習（まだ取り組んでいない）</option><option value="ng">未習得（覚えていない）</option><option value="vague">あいまい（自信がない）</option><option value="learn">習得中（定着を確認中）</option><option value="done">習得済み（繰り返し正解）</option></optgroup>'+
+  '<optgroup label="復習したい単語"><option value="weak">苦手単語（未習得・あいまい等）</option><option value="due">復習待ち（前回から日数が経過）</option><option value="fav">お気に入り</option></optgroup>'+
+  '</select></label>'+
   '<label>🗂 分野<select id="scat">'+catOptions('all','すべての分野')+'</select></label>'}
 
 /* ---------- cards ---------- */
@@ -633,6 +639,8 @@ var app=document.getElementById('app');
 document.addEventListener('click',function(ev){
   var b=ev.target.closest('[data-act]');if(!b)return;var a=b.getAttribute('data-act'),i=b.getAttribute('data-i');
   switch(a){
+    case 'audHome':audioStop();go('home');break;
+    case 'audPlay':case 'audPause':case 'audResume':case 'audStop':case 'audPrev':case 'audNext':case 'audAgain':case 'audFirst':audioAction(a);break;
     case 'spk':{var w=BOOK.words[+i];if(w)speak(b.getAttribute('data-t')==='e'?w.example:w.en);break}
     case 'spk2':speak(b.getAttribute('data-t'));break;
     case 'fav':{var w2=BOOK.words[+i];if(!w2)break;var h=JSON.parse(JSON.stringify(H(w2)));h.fav=!h.fav;S.history[w2.k]=h;save();if(page==='list')listResults();else render();break}
@@ -689,30 +697,83 @@ app.addEventListener('keydown',function(ev){
 });
 
 var activeEnglishRecognition=null;
+var voiceSession=null;
 function voiceEnglish(){
+  if(voiceSession){stopEnglishVoice();return}
   var input=$('#qans'),status=$('#voiceStatus');
   if(!input||!ui.quiz||!ui.quiz.q||ui.quiz.q.done)return;
-  function msg(t){if(status)status.textContent=t}
   var Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
-  if(!Recognition){msg('このブラウザではアプリ内の音声認識に対応していません。英語キーボードの音声入力をご利用ください。');return}
-  if(activeEnglishRecognition){try{activeEnglishRecognition.stop()}catch(e){}activeEnglishRecognition=null;msg('音声入力を停止しました。');return}
-  try{
-    var r=new Recognition();activeEnglishRecognition=r;
-    r.lang='en-US';r.continuous=false;r.interimResults=false;r.maxAlternatives=1;
-    r.onstart=function(){msg('🎙️ 英語を聞き取っています。もう一度押すと停止します。')};
+  if(!Recognition){if(status)status.textContent='このブラウザでは音声認識を利用できません。';return}
+  var session={input:input,status:status,active:true,segments:[],draft:'',retries:0,started:false};voiceSession=session;
+  var btn=document.querySelector('[data-act="voiceEnglish"]');if(btn)btn.textContent='■ 録音を終了';
+  function msg(t){if(session.status&&session.status.isConnected)session.status.textContent=t}
+  function normalizeSpoken(t){
+    return t.replace(/\b(um+|uh+|erm+|er+|ah+)\b[,. ]*/gi,' ').replace(/\b(I mean|sorry|no wait|let me correct that)\b[,: ]*/gi,' ').replace(/\s+/g,' ').trim();
+  }
+  function render(){
+    if(!session.input.isConnected)return;
+    var parts=session.segments.slice();if(session.draft)parts.push(session.draft);
+    session.input.value=normalizeSpoken(parts.join(' '));
+    session.input.dispatchEvent(new Event('input',{bubbles:true}));
+  }
+  function begin(){
+    if(!session.active||!session.input.isConnected)return stopEnglishVoice();
+    var r=new Recognition();session.r=r;
+    r.lang='en-US';r.continuous=true;r.interimResults=true;r.maxAlternatives=1;
+    r.onstart=function(){session.started=true;session.retries=0;msg('🎙️ 聞き取り中です。沈黙しても「録音を終了」を押すまで継続を試みます。')};
     r.onresult=function(e){
-      var spoken=Array.from(e.results).map(function(x){return x[0].transcript}).join(' ').trim();
-      if(!spoken)return;
-      if(!input.isConnected){msg('問題が切り替わったため入力を中止しました。');return}
-      input.value=(input.value.trim()?input.value.trim()+' ':'')+spoken;
-      input.dispatchEvent(new Event('input',{bubbles:true}));
-      msg('認識結果: '+spoken+'　内容を確認してから「答える」を押してください。');
+      var interim='';
+      for(var i=e.resultIndex;i<e.results.length;i++){
+        var t=e.results[i][0].transcript.trim();
+        if(e.results[i].isFinal){if(t)session.segments.push(t)}else interim+=' '+t;
+      }
+      session.draft=interim.trim();render();
     };
-    r.onerror=function(e){var t={'not-allowed':'マイクが許可されていません。ブラウザのサイト設定で許可してください。','no-speech':'音声が聞き取れませんでした。もう一度お試しください。','network':'音声認識サービスに接続できません。通信状況をご確認ください。','language-not-supported':'英語認識が利用できません。'};msg(t[e.error]||('音声認識エラー: '+e.error))};
-    r.onend=function(){if(activeEnglishRecognition===r)activeEnglishRecognition=null};
-    r.start();
-  }catch(e){activeEnglishRecognition=null;msg('音声認識を開始できませんでした: '+e.message)}
+    r.onerror=function(e){
+      if(!session.active)return;
+      if(['not-allowed','service-not-allowed','audio-capture','network','language-not-supported'].includes(e.error)){
+        msg('音声認識を継続できません: '+e.error+'。入力内容は残っています。');stopEnglishVoice(true);
+      }else msg('音声認識の一時停止: '+e.error+'。再接続を試みます。');
+    };
+    r.onend=function(){
+      if(!session.active)return;
+      if(session.draft){session.segments.push(session.draft);session.draft='';render()}
+      if(++session.retries>15){msg('ブラウザによる終了が続いたため停止しました。');stopEnglishVoice(true);return}
+      session.timer=setTimeout(begin,450);
+    };
+    try{r.start()}catch(e){msg('音声認識を再開できません: '+e.message);stopEnglishVoice(true)}
+  }
+  begin();
 }
+function stopEnglishVoice(keepMessage){
+  var session=voiceSession;if(!session)return;
+  session.active=false;clearTimeout(session.timer);
+  if(session.r){try{session.r.stop()}catch(e){}}
+  var btn=document.querySelector('[data-act="voiceEnglish"]');if(btn)btn.textContent='🎙️ 英語で話す';
+  if(!keepMessage&&session.status&&session.status.isConnected)session.status.textContent='録音を終了しました。認識結果を確認・修正して解答してください。';
+  voiceSession=null;
+}
+var audioPlayer={items:[],idx:0,cycle:1,mode:'A',repeat:1,order:'normal',rate:1,gap:1,between:2,phase:0,paused:false,running:false,token:0,timer:null,remaining:0,deadline:0,category:'all'};
+function audioSave(){try{localStorage.setItem('see-audio-position',JSON.stringify({cat:audioPlayer.category,index:audioPlayer.items[audioPlayer.idx]?audioPlayer.items[audioPlayer.idx].n:1,mode:audioPlayer.mode}))}catch(e){}}
+function audioRestore(){try{return JSON.parse(localStorage.getItem('see-audio-position')||'null')}catch(e){return null}}
+function audioList(cat){return BOOK.words.filter(w=>cat==='all'||w.category===cat).map((w,i)=>({w:w,n:i+1}))}
+function pAudio(){var pos=audioRestore();$('#app').innerHTML=panel('🎧 音声を聞く',
+ '<div class="row"><label>再生内容<select id="audMode"><option value="A">A：単語＋日本語</option><option value="B">B：単語＋日本語＋例文＋日本語訳</option></select></label><label>分野<select id="audCat">'+catOptions('all','すべての分野')+'</select></label></div>'+ 
+ '<div class="row"><label>再生範囲<select id="audRange"><option value="all">選択した分野の全単語</option><option value="number">分野内の番号から</option><option value="resume">前回の続きから</option></select></label><label>開始番号<select id="audNumber" aria-label="開始番号と単語"></select></label></div>'+ 
+ '<div class="row"><label>読み上げ速度<select id="audRate">'+[.7,.8,.9,1,1.1,1.2].map(x=>'<option value="'+x+'"'+(x===1?' selected':'')+'>'+x.toFixed(1)+'倍</option>').join('')+'</select></label><label style="display:none">読み上げ間の待ち時間（秒）<input id="audGap" type="number" min="0" max="30" step=".5" value="1"></label><label style="display:none">単語間の待ち時間（秒）<input id="audBetween" type="number" min="0" max="60" step=".5" value="2"></label></div>'+ 
+ '<div class="row"><label>再生順<select id="audOrder"><option value="normal">通常順</option><option value="shuffle">シャッフル</option></select></label><label>繰り返し<select id="audRepeat"><option value="1">1周</option><option value="2">2周</option><option value="0">無限ループ</option></select></label></div>'+ 
+ '<p class="muted">前回の続き：'+(pos?esc(pos.cat)+' / '+pos.index+'番':'記録なし')+'。番号は分野内の登録順です。</p>'+ 
+ '<div class="row"><button type="button" class="primary" data-act="audPlay">▶ 再生する</button></div><p id="audStatus" role="status" class="muted"></p>');setTimeout(audioNumberLabel,0);document.getElementById('audCat').addEventListener('change',()=>{document.getElementById('audNumber').value='1';audioNumberLabel()});}
+function audioPlayerScreen(){document.querySelector('#app').innerHTML='<section class="aud-screen"><div id="audDisplay" aria-live="polite"></div><progress id="audProgress" max="100" value="0" style="width:100%;height:16px"></progress><p id="audStatus" role="status"></p><div class="aud-controls"><button type="button" data-act="audPrev" aria-label="前の単語">◀❙</button><button type="button" id="audToggle" data-act="audPause" aria-label="一時停止">Ⅱ</button><button type="button" data-act="audNext" aria-label="次の単語">❙▶</button><button type="button" data-act="audHome" aria-label="ホーム">⌂</button></div></section>';}
+function audioUpdateToggle(){var b=document.querySelector('#audToggle');if(b){b.dataset.act=audioPlayer.paused?'audResume':'audPause';b.textContent=audioPlayer.paused?'▶':'Ⅱ';b.setAttribute('aria-label',audioPlayer.paused?'再開':'一時停止')}}
+function audioNumberLabel(){var cat=document.querySelector('#audCat'),num=document.querySelector('#audNumber');if(!cat||!num)return;var list=audioList(cat.value),previous=Number(num.value)||1;num.innerHTML=list.map((x,i)=>'<option value="'+(i+1)+'">'+(i+1)+'（'+esc(x.w.en)+'）</option>').join('');num.value=String(Math.max(1,Math.min(list.length,previous)));}
+function audioStatus(t){var el=$('#audStatus');if(el)el.textContent=t}
+function audioCancel(){var a=audioPlayer;a.token++;clearTimeout(a.timer);a.timer=null;a.remaining=0;a.speechEndedWhilePaused=false;if('speechSynthesis'in window)speechSynthesis.cancel()}
+function audioStop(){audioCancel();audioPlayer.running=false;audioPlayer.paused=false;audioStatus('停止中')}
+function audioStart(){if(!('speechSynthesis'in window)){audioStatus('このブラウザでは読み上げを利用できません');return}audioCancel();var a=audioPlayer;var cat=$('#audCat').value,range=$('#audRange').value;var list=audioList(cat);if(!list.length){audioStatus('該当する単語がありません');return}var pos=audioRestore(),n=1;if(range==='number')n=Number($('#audNumber').value);if(range==='resume'&&pos&&pos.cat===cat)n=pos.index;n=Math.max(1,Math.min(list.length,Math.floor(Number.isFinite(n)?n:1)));list=list.slice(n-1);a.category=cat;a.mode=$('#audMode').value;a.rate=Number($('#audRate').value);a.gap=Math.max(0,Math.min(30,Number($('#audGap').value)||0));a.between=Math.max(0,Math.min(60,Number($('#audBetween').value)||0));a.order=$('#audOrder').value;a.repeat=Number($('#audRepeat').value);a.items=a.order==='shuffle'?shuffle(list):list;a.idx=0;a.phase=0;a.cycle=1;a.running=true;a.paused=false;audioPlayerScreen();audioStep()}
+function audioWait(ms,token){var a=audioPlayer;a.remaining=ms;a.deadline=Date.now()+ms;a.timer=setTimeout(()=>{if(a.token===token&&a.running&&!a.paused){a.remaining=0;a.timer=null;audioStep()}},ms)}
+function audioStep(){var a=audioPlayer;if(!a.running||a.paused||page!=='audio')return;var x=a.items[a.idx];if(!x)return audioStop();audioDisplay();var steps=[{text:x.w.en,lang:'en-US'},{wait:a.gap},{text:x.w.ja,lang:'ja-JP'}];if(a.mode==='B'){if(x.w.example)steps.push({wait:a.gap},{text:x.w.example,lang:'en-US'});if(x.w.translation)steps.push({wait:a.gap},{text:x.w.translation,lang:'ja-JP'})}steps.push({wait:a.between});if(a.phase>=steps.length){a.phase=0;a.idx++;if(a.idx>=a.items.length){a.idx=0;a.cycle++;if(a.repeat&&a.cycle>a.repeat){audioStop();audioStatus('再生が完了しました');return}if(a.order==='shuffle')a.items=shuffle(a.items)}audioStep();return}var step=steps[a.phase++],token=a.token;if(step.wait!==undefined){audioStatus('待機中');audioWait(step.wait*1000,token);return}audioStatus('🔊 再生中：'+(step.lang==='ja-JP'?'日本語':'英語'));var u=new SpeechSynthesisUtterance(step.text);u.lang=step.lang;u.rate=a.rate;u.onend=()=>{if(a.token===token&&a.running){if(a.paused)a.speechEndedWhilePaused=true;else audioStep()}};u.onerror=()=>{if(a.token===token&&a.running){if(a.paused)a.speechEndedWhilePaused=true;else audioStep()}};speechSynthesis.speak(u)}
+function audioAction(action){var a=audioPlayer;if(action==='audPlay'){a.phase=0;audioStart();return}if(action==='audStop'){audioStop();return}if(!a.items.length)return;if(action==='audPause'){if(!a.running||a.paused)return;a.paused=true;if(a.timer){clearTimeout(a.timer);a.timer=null;a.remaining=Math.max(1,a.deadline-Date.now())}else if('speechSynthesis'in window)speechSynthesis.pause();audioStatus('一時停止中');audioUpdateToggle();return}if(action==='audResume'){if(!a.paused)return;a.paused=false;if(a.remaining){audioWait(a.remaining,a.token)}else if(a.speechEndedWhilePaused){a.speechEndedWhilePaused=false;audioStep()}else if('speechSynthesis'in window&&speechSynthesis.paused){speechSynthesis.resume()}else audioStep();audioStatus('再生中');audioUpdateToggle();return}audioCancel();a.running=true;a.paused=false;a.phase=0;if(action==='audPrev')a.idx=Math.max(0,a.idx-1);if(action==='audNext')a.idx++;if(action==='audFirst'){a.idx=0;a.cycle=1}if(a.idx>=a.items.length)a.idx=0;audioStep()}
 
 window.__SEE={ui:ui,S:S,get BOOK(){return BOOK},norm:norm,esc:esc,sp:sp,makeQ:makeQ,eligible:eligible,go:go,rebuild:rebuild,H:H,weak:weak,item:item};
 init();
